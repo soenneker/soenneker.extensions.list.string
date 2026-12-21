@@ -51,8 +51,15 @@ public static class ListStringExtension
         for (int i = 0; i < span.Length; i++)
         {
             string? current = span[i];
-            if (current is null)
+            if (current is null || current.Length < oldValue.Length)
                 continue;
+
+            if (current.Length == oldValue.Length)
+            {
+                if (string.Equals(current, oldValue, StringComparison.Ordinal))
+                    span[i] = newValue;
+                continue;
+            }
 
             // Replace returns the original instance if oldValue isn't found (no allocation).
             string replaced = current.Replace(oldValue, newValue, StringComparison.Ordinal);
