@@ -48,25 +48,30 @@ public static class ListStringExtension
 
         Span<string> span = CollectionsMarshal.AsSpan(list);
 
-        for (int i = 0; i < span.Length; i++)
+        string? lastSource = null;
+        string lastResult = string.Empty;
+
+        foreach (ref string item in span)
         {
-            string? current = span[i];
+            string? current = item;
             if (current is null || current.Length < oldValue.Length)
                 continue;
 
             if (current.Length == oldValue.Length)
             {
                 if (string.Equals(current, oldValue, StringComparison.Ordinal))
-                    span[i] = newValue;
+                    item = newValue;
                 continue;
             }
 
-            // Replace returns the original instance if oldValue isn't found (no allocation).
-            string replaced = current.Replace(oldValue, newValue, StringComparison.Ordinal);
+            if (!ReferenceEquals(current, lastSource))
+            {
+                lastSource = current;
+                lastResult = current.Replace(oldValue, newValue);
+            }
 
-            // Only write back when it actually changed.
-            if (!ReferenceEquals(replaced, current))
-                span[i] = replaced;
+            if (!ReferenceEquals(lastResult, current))
+                item = lastResult;
         }
     }
 }

@@ -14,4 +14,14 @@ public class ListStringExtensionTests : UnitTest
         await Assert.That(object.ReferenceEquals(values[0], replacement)).IsTrue();
         await Assert.That(string.Join(",", values)).IsEqualTo("xxx,AB,xxx-xxx,a,");
     }
+
+    [Test]
+    public async System.Threading.Tasks.Task ReusesRepeatedInputAcrossExactMatchesAndInvalidatesAfterAnotherInput()
+    {
+        string input = new string('a', 5);
+        var values = new List<string> { input, "aa", null!, input, "bbbb", "bbbb", "baab", input };
+        values.Replace("aa", "");
+        await Assert.That(string.Join(",", values)).IsEqualTo("a,,,a,bbbb,bbbb,bb,a");
+        await Assert.That(object.ReferenceEquals(values[0], values[3])).IsTrue();
+    }
 }
